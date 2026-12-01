@@ -20,12 +20,20 @@ const izracunajObdobje = (mesecNiz) => {
   };
 };
 
+// Pretvorba ISO datuma (YYYY-MM-DD) v slovenski zapis (DD.MM.YYYY)
+const formatirajDatum = (isoDatum) => {
+  if (!isoDatum) return '';
+  const [leto, mesec, dan] = isoDatum.split('-');
+  return `${dan}.${mesec}.${leto}`;
+};
+
 function ProracunStran() {
   const [proracun, setProracun] = useState(null);
   const [vnosZneska, setVnosZneska] = useState('');
   const [izbranoObdobje, setIzbranoObdobje] = useState(trenutniMesec);
   const [napaka, setNapaka] = useState('');
   const [potrditev, setPotrditev] = useState('');
+  const [shranjevanje, setShranjevanje] = useState(false);
 
   const naloziProracun = useCallback(async () => {
     setNapaka('');
@@ -67,6 +75,7 @@ function ProracunStran() {
     }
 
     const { zacetek, konec } = izracunajObdobje(izbranoObdobje);
+    setShranjevanje(true);
 
     try {
       const res = await fetch(PRORACUN_URL, {
@@ -92,14 +101,18 @@ function ProracunStran() {
       setPotrditev('Proračun za izbrano obdobje je bil uspešno shranjen.');
     } catch (error) {
       setNapaka('Napaka pri povezavi z zaledjem pri shranjevanju proračuna.');
+    } finally {
+      setShranjevanje(false);
     }
   };
+
+  const tekociMesec = trenutniMesec();
 
   return (
     <div style={{ marginTop: '20px', padding: '16px', border: '1px solid #ddd', borderRadius: '6px' }}>
       <h2>Nastavitev mesečnega proračuna</h2>
 
-      <div style={{ marginBottom: '15px' }}>
+      <div style={{ marginBottom: '15px', display: 'flex', gap: '10px', alignItems: 'center' }}>
         <label htmlFor="obdobje-proracuna">Izberi mesec: </label>
         <input
           id="obdobje-proracuna"
@@ -107,6 +120,11 @@ function ProracunStran() {
           value={izbranoObdobje}
           onChange={e => setIzbranoObdobje(e.target.value)}
         />
+        {izbranoObdobje !== tekociMesec && (
+          <button type="button" onClick={() => setIzbranoObdobje(tekociMesec)}>
+            Trenutni mesec
+          </button>
+        )}
       </div>
 
       <form onSubmit={shraniProracun} noValidate style={{ display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '15px' }}>
@@ -117,9 +135,15 @@ function ProracunStran() {
           step="0.01"
           placeholder="npr. 500"
           value={vnosZneska}
-          onChange={e => setVnosZneska(e.target.value)}
+          onChange={e => {
+            setVnosZneska(e.target.value);
+            if (napaka) setNapaka('');
+            if (potrditev) setPotrditev('');
+          }}
         />
-        <button type="submit">Shrani proračun</button>
+        <button type="submit" disabled={shranjevanje}>
+          {shranjevanje ? 'Shranjujem...' : 'Shrani proračun'}
+        </button>
       </form>
 
       {napaka && (
@@ -137,7 +161,7 @@ function ProracunStran() {
       {proracun ? (
         <div style={{ marginTop: '15px', padding: '10px', backgroundColor: '#f4f4f4', borderRadius: '4px' }}>
           <p style={{ margin: '4px 0' }}>
-            <strong>Obdobje:</strong> {proracun.zacetekObdobja} do {proracun.konecObdobja}
+            <strong>Obdobje:</strong> {formatirajDatum(proracun.zacetekObdobja)} – {formatirajDatum(proracun.konecObdobja)}
           </p>
           <p style={{ margin: '4px 0' }}>
             <strong>Nastavljen proračun:</strong> {Number(proracun.znesek).toFixed(2)} €
