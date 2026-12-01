@@ -70,3 +70,37 @@ Kot uporabnik želim nastaviti in posodobiti mesečni proračun za izbrano obdob
 - **Frontend:** nova komponenta `UpravljanjeKategorijStran.jsx` (seznam, gumba Preimenuj/Izbriši, prikaz napak) in gumb v navigaciji v `App.jsx`.
 
 **GitHub Issue:** [#18](https://github.com/67Klemen67/Spremljanje-Stroskov/issues/18)
+
+## US-SEM-02: Pregled porabe po kategorijah (PU-04)
+
+**Odgovorni član:** Semir Slamar
+**Prioriteta:** Srednja
+**Ocena zahtevnosti:** 3 Story Points
+**Primer uporabe:** PU-04 Pregled porabe po kategorijah
+**GitHub Issue:** [#19](https://github.com/67Klemen67/Spremljanje-Stroskov/issues/19)
+
+### Uporabniška zgodba
+
+Kot uporabnik želim videti skupno porabo po kategorijah, da lahko ugotovim, za katere kategorije porabim največ.
+
+### Sprejemni kriteriji
+
+1. **Given:** V bazi so stroški v kategorijah.
+   **When:** Uporabnik odpre stran »Poraba po kategorijah«.
+   **Then:** Sistem pokaže eno vrstico za vsako kategorijo in vsoto vseh stroškov v njej.
+
+2. **Given:** V kategoriji »Hrana« sta stroška 12,50 € in 7,50 €, v    kategoriji »Prevoz« pa strošek 10,00 €.
+   **When:** Uporabnik odpre pregled porabe.
+   **Then:** Sistem prikaže Hrana: 20,00 €, Prevoz: 10,00 €, skupna poraba je 30,00 €, deleža pa sta 66,67 % in 33,33 %.
+
+3. **Given:** V bazi ni stroškov.
+   **When:** Odprem pregled porabe.
+   **Then:** Sistem prikaže »Ni zabeleženih stroškov.« in ne prikaže vrstic z vsotami.
+
+4. **Given:** Zaledje ni dosegljivo ali vrne napako.
+   **When:** Odprem pregled porabe.
+   **Then:** Sistem prikaže sporočilo o napaki in gumb »Poskusi znova«.
+
+### Podrobnosti implementacije
+
+Pregled zajame vse stroške v bazi, ker trenutni model stroška ne vsebuje datuma. Backend jih združi po besedilnem polju kategorije, izračuna vsoto in delež kategorije v skupni porabi ter rezultate vrne prek `GET /pregled/poraba`. React stran prikaže rezultate v tabeli, vključno s stanji nalaganja, napake in praznega seznama.
