@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import ProracunStran from './ProracunStran';
 import UpravljanjeKategorijStran from './UpravljanjeKategorijStran';
+import PorabaPoKategorijahStran from './PorabaPoKategorijahStran';
 
 function App() {
   const [aktivnaStran, setAktivnaStran] = useState('stroski');
@@ -247,12 +248,25 @@ function App() {
           Proračun
         </button>
         <button type="button" onClick={() => setAktivnaStran('kategorije')}>Kategorije (admin)</button>
+        <button
+          type="button"
+          onClick={() => setAktivnaStran('poraba')}
+          style={{
+            padding: '8px 14px',
+            cursor: 'pointer',
+            fontWeight: aktivnaStran === 'poraba' ? 'bold' : 'normal'
+          }}
+        >
+          Poraba po kategorijah
+        </button>
       </nav>
 
       {aktivnaStran === 'proracun' ? (
         <ProracunStran />
       ) : aktivnaStran === 'kategorije' ? (
         <UpravljanjeKategorijStran />
+      ) : aktivnaStran === 'poraba' ? ( 
+        <PorabaPoKategorijahStran />
       ) : (
         <>
           {oknoOdprto && (
