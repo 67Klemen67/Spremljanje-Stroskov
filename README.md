@@ -176,6 +176,8 @@ Za prispevanje k projektu sledite standardnemu Git poteku dela:
 
 3. Arhitektura: Strogo ohranjajte ločenost! Frontend koda ne sme vsebovati nobenih direktnih klicev v podatkovno bazo, zaledje pa ne sme generirati HTML kode (vrača naj izključno JSON).
 
+
 ## Uporabniške zgodbe
 
-Podrobnosti so v datoteki [docs/user-stories.md](docs/user-stories.md).
+- Vaja 6: [docs/user-stories.md](docs/user-stories.md)
+- Vaja 8: [docs/user-stories_v2.md](docs/user-stories_v2.md)
