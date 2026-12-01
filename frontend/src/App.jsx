@@ -74,7 +74,7 @@ function App() {
       .then(r => (r.ok ? r.json() : []))
       .catch(() => [])
       .then(setKategorije);
-  }, []);
+  }, [aktivnaStran]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
