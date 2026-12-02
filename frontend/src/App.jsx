@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import ProracunStran from './ProracunStran';
 import UpravljanjeKategorijStran from './UpravljanjeKategorijStran';
 import PorabaPoKategorijahStran from './PorabaPoKategorijahStran';
+import PrijavaAdmin from './PrijavaAdmin';
 
 function App() {
   const [aktivnaStran, setAktivnaStran] = useState('stroski');
@@ -27,6 +28,9 @@ function App() {
   const [oknoOdprto, setOknoOdprto] = useState(false);
   const [novaKategorija, setNovaKategorija] = useState('');
   const [sporocilo, setSporocilo] = useState('');
+  const [jeAdmin, setJeAdmin] = useState(false);
+  const [prijavaOdprta, setPrijavaOdprta] = useState(false);
+  
 
   const API_URL = 'http://localhost:8080/stroski';
   const KATEGORIJE_URL = 'http://localhost:8080/kategorije';
@@ -68,7 +72,7 @@ function App() {
   // Avtomatsko iskanje in sortiranje ob vsaki spremembi vnosa
   useEffect(() => {
     naloziStroske();
-  }, [naloziStroske]);
+  }, [naloziStroske, aktivnaStran]);
 
   useEffect(() => {
     fetch(KATEGORIJE_URL)
@@ -152,6 +156,16 @@ function App() {
     } catch (error) {
       setSporocilo('Kategorije ni bilo mogoče shraniti, poskusi znova.');
     }
+  };
+
+ const prijaviAdmina = () => {
+    setJeAdmin(true);
+    setPrijavaOdprta(false);
+  };
+
+  const odjaviAdmina = () => {
+    setJeAdmin(false);
+    setAktivnaStran('stroski');
   };
 
   // Izračun skupnih stroškov in trenutne bilance in preverjanje pravilnosti vnosa začetne bilance
@@ -247,7 +261,9 @@ function App() {
         >
           Proračun
         </button>
-        <button type="button" onClick={() => setAktivnaStran('kategorije')}>Kategorije (admin)</button>
+        {jeAdmin && (
+          <button type="button" onClick={() => setAktivnaStran('kategorije')}>Kategorije (admin)</button>
+        )}
         <button
           type="button"
           onClick={() => setAktivnaStran('poraba')}
@@ -259,13 +275,24 @@ function App() {
         >
           Poraba po kategorijah
         </button>
+        <span style={{ marginLeft: 'auto' }}>
+          {jeAdmin ? (
+            <button type="button" onClick={odjaviAdmina} style={{ padding: '8px 14px', cursor: 'pointer' }}>Odjava</button>
+          ) : (
+            <button type="button" onClick={() => setPrijavaOdprta(true)} style={{ padding: '8px 14px', cursor: 'pointer' }}>Prijava (admin)</button>
+          )}
+        </span>
       </nav>
+
+      {prijavaOdprta && !jeAdmin && (
+        <PrijavaAdmin onPrijava={prijaviAdmina} onPreklici={() => setPrijavaOdprta(false)} />
+      )}
 
       {aktivnaStran === 'proracun' ? (
         <ProracunStran />
-      ) : aktivnaStran === 'kategorije' ? (
+      ) : aktivnaStran === 'kategorije' && jeAdmin ? (
         <UpravljanjeKategorijStran />
-      ) : aktivnaStran === 'poraba' ? ( 
+      ) : aktivnaStran === 'poraba' ? (
         <PorabaPoKategorijahStran />
       ) : (
         <>
@@ -323,11 +350,11 @@ function App() {
 
           {/* DODATNE FUNKCIONALNOSTI: Iskanje, Razvrščanje in Izvoz v CSV */}
           <div style={{ marginBottom: '15px', display: 'flex', gap: '15px', padding: '10px', backgroundColor: '#e9ecef', borderRadius: '5px' }}>
-            <input 
-              type="text" 
-              placeholder="🔍 Išči po nazivu..." 
-              value={iskanje} 
-              onChange={e => setIskanje(e.target.value)} 
+            <input
+              type="text"
+              placeholder="🔍 Išči po nazivu..."
+              value={iskanje}
+              onChange={e => setIskanje(e.target.value)}
               style={{ padding: '5px', flex: 1 }}
             />
             <select value={sortiranje} onChange={e => setSortiranje(e.target.value)} style={{ padding: '5px' }}>

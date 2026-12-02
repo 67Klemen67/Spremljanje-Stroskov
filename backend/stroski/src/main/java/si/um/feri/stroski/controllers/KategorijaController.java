@@ -72,8 +72,10 @@ public class KategorijaController {
     
     @DeleteMapping("/{id}")
     public void izbrisiKategorijo(@PathVariable Long id) {
-        if (!kategorijaRepository.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Kategorija ne obstaja.");
+        Kategorija kategorija = kategorijaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Kategorija ne obstaja."));
+        if (strosekRepository.existsByKategorija(kategorija.getNaziv())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Kategorija ima stroške.");
         }
         kategorijaRepository.deleteById(id);
     }

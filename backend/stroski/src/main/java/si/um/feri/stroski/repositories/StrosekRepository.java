@@ -18,4 +18,5 @@ public interface StrosekRepository extends JpaRepository<Strosek, Long> {
     @Transactional 
     @Query("UPDATE Strosek s SET s.kategorija = :novoIme WHERE s.kategorija = :staroIme")
     int prenesiStroske(@Param("staroIme") String staroIme, @Param("novoIme") String novoIme);
+    boolean existsByKategorija(String kategorija);
 }

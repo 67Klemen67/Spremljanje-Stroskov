@@ -45,7 +45,7 @@ function UpravljanjeKategorijStran() {
 
   const potrdiBrisanje = async () => {
     const res = await fetch(`${URL}/${brisana.id}`, { method: 'DELETE' });
-    setNapaka(res.ok ? '' : 'Brisanje ni uspelo.');
+    setNapaka(res.ok ? '' : res.status === 409 ? 'Kategorije ni mogoče izbrisati, ker ima stroške.' : 'Brisanje ni uspelo.');
     setBrisana(null);
     nalozi();
   };
