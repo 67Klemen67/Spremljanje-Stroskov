@@ -7,7 +7,7 @@ To poročilo povzema enotne teste (unit teste) za zaledni del aplikacije **Sprem
 | Član skupine | Testirana funkcionalnost | Testna datoteka | Število testov |
 |---|---|---|---|
 | **Klemen Skuhala** | Nastavitev in pridobivanje mesečnega proračuna (`ProracunController`) | `backend/stroski/src/test/java/si/um/feri/stroski/controllers/ProracunControllerTest.java` | 6 testnih metod (10 testnih primerov) |
-| **Jan Pečnik** | *(dopolni)* | *(dopolni)* | *(dopolni)* |
+| **Jan Pečnik** | Upravljanje kategorij (`KategorijaController`) | `backend/stroski/src/test/java/si/um/feri/stroski/controllers/KategorijaControllerTest.java` | 4 testne metode (2 pozitivni, 2 negativni) |
 | **Semir Slamar** | *(dopolni)* | *(dopolni)* | *(dopolni)* |
 
 ---
@@ -47,9 +47,32 @@ Vseh 6 testnih metod (skupaj 10 testnih primerov) je bilo uspešno izvedenih (`T
 
 ---
 
-## 2. Opis testov – Jan Pečnik
-*(dopolni s svojimi testi in analizo)*
+## 2. Opis testov – Jan Pečnik (`KategorijaControllerTest`)
 
+Testi preverjajo upravljanje kategorij (PU-02): dodajanje, preimenovanje in brisanje. Uporabljene anotacije: `@ExtendWith`, `@BeforeEach`, `@Test`, `@DisplayName`, `@Mock` in `@InjectMocks`. Oba repozitorija (`KategorijaRepository`, `StrosekRepository`) sta zamenjana z Mockito mock objektoma, zato testi ne potrebujejo baze.
+
+### Pregled posameznih testov
+
+1. **`novaKategorija_veljavnoIme_shraniKategorijo`** *(pozitiven scenarij)*
+   - **Kaj preizkuša:** Veljavno ime s presledki (`"  Prevoz  "`) se shrani brez presledkov.
+   - **Zakaj je pomemben:** Preprečuje kategorije, ki se razlikujejo samo po presledkih.
+
+2. **`preimenujKategorijo_veljavnoIme_preimenujeInPreneseStroske`** *(pozitiven scenarij)*
+   - **Kaj preizkuša:** Preimenovanje `Hrana` v `Živila` spremeni ime in prenese stroške na novo ime (`prenesiStroske`).
+   - **Zakaj je pomemben:** Kategorija je pri stroških shranjena kot besedilo, zato bi brez prenosa stroški ostali vezani na staro ime.
+
+3. **`novaKategorija_praznoIme_vrzeBadRequest`** *(negativen scenarij)*
+   - **Kaj preizkuša:** Ime iz samih presledkov vrne napako `400 Bad Request`, v bazo se ne shrani nič.
+   - **Zakaj je pomemben:** Validacija na zaledju deluje tudi, če nekdo API kliče mimo uporabniškega vmesnika.
+
+4. **`izbrisiKategorijo_imaStroske_vrzeConflict`** *(negativen scenarij)*
+   - **Kaj preizkuša:** Kategorije s stroški ni mogoče izbrisati: vrne `409 Conflict`, `deleteById` se ne pokliče.
+   - **Zakaj je pomemben:** Preprečuje stroške, ki bi kazali na neobstoječo kategorijo.
+
+### Analiza uspešnosti testov
+Vsi 4 testi so bili uspešni (`Tests run: 4, Failures: 0, Errors: 0`). V `KategorijaController` niso bile odkrite napake: validacija imena, prenos stroškov pri preimenovanju in zaščita pred brisanjem kategorije s stroški delujejo pravilno.
+
+Pri zagonu vseh testov (`mvnw test`) je bilo ugotovljeno, da privzeti test `StroskiApplicationTests.contextLoads` pade, če PostgreSQL baza (Docker) ni zagnana, ker zažene celotno aplikacijo. Unit testi z mock repozitoriji delujejo tudi brez baze, kar potrjuje, da so pravilno izolirani. Pred zagonom vseh testov je zato treba zagnati bazo (`docker compose up -d`).
 ---
 
 ## 3. Opis testov – Semir Slamar
