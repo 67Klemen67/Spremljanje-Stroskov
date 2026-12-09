@@ -181,3 +181,9 @@ Za prispevanje k projektu sledite standardnemu Git poteku dela:
 
 - Vaja 6: [docs/user-stories.md](docs/user-stories.md)
 - Vaja 8: [docs/user-stories_v2.md](docs/user-stories_v2.md)
+
+## Enotni testi (Unit testi) in poročilo o testiranju
+
+Dodani so enotni testi za zaledje (JUnit 5 + Mockito) v mapi [`backend/stroski/src/test/java/si/um/feri/stroski/`](backend/stroski/src/test/java/si/um/feri/stroski/) ter mapa **`testiranje/`** s podrobnim poročilom o testiranju in analizo uspešnosti:
+
+- Poročilo o testiranju: [testiranje/porocilo_testiranja.md](testiranje/porocilo_testiranja.md)
