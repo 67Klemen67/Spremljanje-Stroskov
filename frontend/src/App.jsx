@@ -17,7 +17,17 @@ function App() {
   );
   const [napakaBilance, setNapakaBilance] = useState('');
   const [napakaIzvoza, setNapakaIzvoza] = useState('');
-  const [form, setForm] = useState({ naziv: '', znesek: '', kategorija: '' });
+  
+  const danasnjiDatum = () => {
+    const d = new Date();
+    const leto = d.getFullYear();
+    const mesec = String(d.getMonth() + 1).padStart(2, '0');
+    const dan = String(d.getDate()).padStart(2, '0');
+    return `${leto}-${mesec}-${dan}`;
+  };
+
+  const [form, setForm] = useState({ naziv: '', znesek: '', kategorija: '', datum: danasnjiDatum() });
+  
   const [editingId, setEditingId] = useState(null);
 
   // Novi stanji za DODATNI FUNKCIONALNOSTI
@@ -97,7 +107,7 @@ function App() {
         body: JSON.stringify(form)
       });
     }
-    setForm({ naziv: '', znesek: '', kategorija: '' });
+    setForm({ naziv: '', znesek: '', kategorija: '', datum: danasnjiDatum() });
     naloziStroske();
   };
 
@@ -337,7 +347,7 @@ function App() {
           )}
 
           {/* Obrazec za vnos */}
-          <form onSubmit={handleSubmit} style={{ marginBottom: '20px', display: 'flex', gap: '10px' }}>
+          <form onSubmit={handleSubmit} style={{ marginBottom: '20px', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
             <input type="text" placeholder="Naziv" value={form.naziv} required onChange={e => setForm({...form, naziv: e.target.value})} />
             <input type="number" step="0.01" placeholder="Znesek (€)" value={form.znesek} required onChange={e => setForm({...form, znesek: e.target.value})} />
             <select value={form.kategorija} required onChange={handleKategorija}>
@@ -345,6 +355,7 @@ function App() {
               {kategorije.map(k => <option key={k.id} value={k.naziv}>{k.naziv}</option>)}
               <option value="__nova__">+ Dodaj novo kategorijo</option>
             </select>
+            <input type="date" value={form.datum} required onChange={e => setForm({...form, datum: e.target.value})} />
             <button type="submit">{editingId ? 'Posodobi' : 'Dodaj strošek'}</button>
           </form>
 
@@ -377,13 +388,13 @@ function App() {
           <table border="1" cellPadding="10" style={{ borderCollapse: 'collapse', width: '100%', textAlign: 'left' }}>
             <thead style={{ backgroundColor: '#f4f4f4' }}>
               <tr>
-                <th>ID</th><th>Naziv</th><th>Znesek (€)</th><th>Kategorija</th><th>Akcije</th>
+                <th>ID</th><th>Naziv</th><th>Znesek (€)</th><th>Kategorija</th><th>Datum</th><th>Akcije</th>
               </tr>
             </thead>
             <tbody>
               {stroski.map(s => (
                 <tr key={s.id}>
-                  <td>{s.id}</td><td>{s.naziv}</td><td>{s.znesek}</td><td>{s.kategorija}</td>
+                  <td>{s.id}</td><td>{s.naziv}</td><td>{s.znesek}</td><td>{s.kategorija}</td><td>{s.datum || '-'}</td>
                   <td>
                     <button onClick={() => handleEdit(s)} style={{ marginRight: '5px' }}>Uredi</button>
                     <button onClick={() => handleDelete(s.id)}>Izbriši</button>
@@ -391,7 +402,7 @@ function App() {
                 </tr>
               ))}
               {stroski.length === 0 && (
-                <tr><td colSpan="5" style={{ textAlign: 'center' }}>Ni zabeleženih stroškov (ali zadetkov iskanja).</td></tr>
+                <tr><td colSpan="6" style={{ textAlign: 'center' }}>Ni zabeleženih stroškov (ali zadetkov iskanja).</td></tr>
               )}
             </tbody>
           </table>

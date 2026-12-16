@@ -6,30 +6,31 @@ import org.springframework.web.bind.annotation.*;
 import si.um.feri.stroski.models.Strosek;
 import si.um.feri.stroski.repositories.StrosekRepository;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
-@CrossOrigin(origins="*")
+@CrossOrigin(origins = "*")
 @RequestMapping("/stroski")
 public class StrosekController {
 
     @Autowired
     private StrosekRepository strosekRepository;
 
-    
     @PostMapping
     public Strosek dodajStrosek(@RequestBody Strosek strosek) {
+        if (strosek.getDatum() == null) {
+            strosek.setDatum(LocalDate.now());
+        }
         return strosekRepository.save(strosek);
     }
 
-    
-  // 2. READ - Pridobivanje vseh stroškov z ISKANJEM in RAZVRŠČANJEM
+    // 2. READ - Pridobivanje vseh stroškov z ISKANJEM in RAZVRŠČANJEM
     @GetMapping
     public List<Strosek> vrniVseStroske(
             @RequestParam(required = false) String iskanje,
             @RequestParam(required = false) String sortiranje) {
 
-        // Določanje smeri razvrščanja (privzeto je brez)
         Sort sort = Sort.unsorted();
         if ("znesekAsc".equals(sortiranje)) {
             sort = Sort.by(Sort.Direction.ASC, "znesek");
@@ -37,21 +38,17 @@ public class StrosekController {
             sort = Sort.by(Sort.Direction.DESC, "znesek");
         }
 
-        // Če je uporabnik nekaj vpisal v iskalnik
         if (iskanje != null && !iskanje.isEmpty()) {
             return strosekRepository.findByNazivContainingIgnoreCase(iskanje, sort);
         }
-        
-        // Če iskalnik prazen, vrni vse (z upoštevanim sortiranjem)
+
         return strosekRepository.findAll(sort);
     }
 
-    
     @GetMapping("/{id}")
     public Strosek vrniStrosekPoId(@PathVariable Long id) {
         return strosekRepository.findById(id).orElse(null);
     }
-
 
     @PutMapping("/{id}")
     public Strosek posodobiStrosek(@PathVariable Long id, @RequestBody Strosek posodobljenStrosek) {
@@ -59,11 +56,15 @@ public class StrosekController {
             obstojeci.setNaziv(posodobljenStrosek.getNaziv());
             obstojeci.setZnesek(posodobljenStrosek.getZnesek());
             obstojeci.setKategorija(posodobljenStrosek.getKategorija());
+            if (posodobljenStrosek.getDatum() != null) {
+                obstojeci.setDatum(posodobljenStrosek.getDatum());
+            } else if (obstojeci.getDatum() == null) {
+                obstojeci.setDatum(LocalDate.now());
+            }
             return strosekRepository.save(obstojeci);
-        }).orElse(null); 
+        }).orElse(null);
     }
 
-    
     @DeleteMapping("/{id}")
     public void izbrisiStrosek(@PathVariable Long id) {
         strosekRepository.deleteById(id);
