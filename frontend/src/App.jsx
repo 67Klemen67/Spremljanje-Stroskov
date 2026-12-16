@@ -3,6 +3,7 @@ import ProracunStran from './ProracunStran';
 import UpravljanjeKategorijStran from './UpravljanjeKategorijStran';
 import PorabaPoKategorijahStran from './PorabaPoKategorijahStran';
 import PrijavaAdmin from './PrijavaAdmin';
+import StatistikaStran from './StatistikaStran';
 
 function App() {
   const [aktivnaStran, setAktivnaStran] = useState('stroski');
@@ -17,7 +18,7 @@ function App() {
   );
   const [napakaBilance, setNapakaBilance] = useState('');
   const [napakaIzvoza, setNapakaIzvoza] = useState('');
-  
+
   const danasnjiDatum = () => {
     const d = new Date();
     const leto = d.getFullYear();
@@ -27,7 +28,7 @@ function App() {
   };
 
   const [form, setForm] = useState({ naziv: '', znesek: '', kategorija: '', datum: danasnjiDatum() });
-  
+
   const [editingId, setEditingId] = useState(null);
 
   // Novi stanji za DODATNI FUNKCIONALNOSTI
@@ -40,7 +41,7 @@ function App() {
   const [sporocilo, setSporocilo] = useState('');
   const [jeAdmin, setJeAdmin] = useState(false);
   const [prijavaOdprta, setPrijavaOdprta] = useState(false);
-  
+
 
   const API_URL = 'http://localhost:8080/stroski';
   const KATEGORIJE_URL = 'http://localhost:8080/kategorije';
@@ -168,7 +169,7 @@ function App() {
     }
   };
 
- const prijaviAdmina = () => {
+  const prijaviAdmina = () => {
     setJeAdmin(true);
     setPrijavaOdprta(false);
   };
@@ -285,6 +286,16 @@ function App() {
         >
           Poraba po kategorijah
         </button>
+        <button
+          type="button"
+          onClick={() => setAktivnaStran('statistika')}
+          style={{
+            padding: '8px 14px', cursor: 'pointer',
+            fontWeight: aktivnaStran === 'statistika' ? 'bold' : 'normal'
+          }}
+        >
+          Statistika
+        </button>
         <span style={{ marginLeft: 'auto' }}>
           {jeAdmin ? (
             <button type="button" onClick={odjaviAdmina} style={{ padding: '8px 14px', cursor: 'pointer' }}>Odjava</button>
@@ -304,6 +315,8 @@ function App() {
         <UpravljanjeKategorijStran />
       ) : aktivnaStran === 'poraba' ? (
         <PorabaPoKategorijahStran />
+      ) : aktivnaStran === 'statistika' ? (
+        <StatistikaStran />
       ) : (
         <>
           {oknoOdprto && (
@@ -348,14 +361,14 @@ function App() {
 
           {/* Obrazec za vnos */}
           <form onSubmit={handleSubmit} style={{ marginBottom: '20px', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-            <input type="text" placeholder="Naziv" value={form.naziv} required onChange={e => setForm({...form, naziv: e.target.value})} />
-            <input type="number" step="0.01" placeholder="Znesek (€)" value={form.znesek} required onChange={e => setForm({...form, znesek: e.target.value})} />
+            <input type="text" placeholder="Naziv" value={form.naziv} required onChange={e => setForm({ ...form, naziv: e.target.value })} />
+            <input type="number" step="0.01" placeholder="Znesek (€)" value={form.znesek} required onChange={e => setForm({ ...form, znesek: e.target.value })} />
             <select value={form.kategorija} required onChange={handleKategorija}>
               <option value="">Izberi kategorijo</option>
               {kategorije.map(k => <option key={k.id} value={k.naziv}>{k.naziv}</option>)}
               <option value="__nova__">+ Dodaj novo kategorijo</option>
             </select>
-            <input type="date" value={form.datum} required onChange={e => setForm({...form, datum: e.target.value})} />
+            <input type="date" value={form.datum} required onChange={e => setForm({ ...form, datum: e.target.value })} />
             <button type="submit">{editingId ? 'Posodobi' : 'Dodaj strošek'}</button>
           </form>
 
