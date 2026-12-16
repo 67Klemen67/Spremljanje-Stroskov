@@ -118,7 +118,12 @@ function App() {
   };
 
   const handleEdit = (strosek) => {
-    setForm({ naziv: strosek.naziv, znesek: strosek.znesek, kategorija: strosek.kategorija });
+    setForm({
+      naziv: strosek.naziv,
+      znesek: strosek.znesek,
+      kategorija: strosek.kategorija,
+      datum: strosek.datum || danasnjiDatum()
+    });
     setEditingId(strosek.id);
   };
 

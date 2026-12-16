@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ResponsiveContainer, PieChart, Pie, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid,
 } from 'recharts';
@@ -135,13 +135,18 @@ function StatistikaStran() {
   const [napaka, setNapaka] = useState('');
   const [ponovi, setPonovi] = useState(false);
 
+  // Številka zadnjega zahtevka: odgovor starejšega zahtevka (hitro preklapljanje obdobij) se zavrže
+  const zadnjiZahtevek = useRef(0);
+
   const nalozi = useCallback(async ({ od, doDatuma }) => {
+    const id = ++zadnjiZahtevek.current;
     setNapaka('');
     setPonovi(false);
     setPodatki(null);
 
     // Preverjanje na obličju, še preden pošljemo zahtevo
     if (!od || !doDatuma || od > doDatuma) {
+      setNalaganje(false);
       setNapaka('Izberi oba datuma. Datum »od« ne sme biti kasnejši od datuma »do«.');
       return;
     }
@@ -149,13 +154,26 @@ function StatistikaStran() {
     setNalaganje(true);
     try {
       const odgovor = await fetch(`${URL_STATISTIKA}?od=${od}&do=${doDatuma}`);
-      if (!odgovor.ok) throw new Error('Napaka zaledja');
-      setPodatki(await odgovor.json());
+      if (id !== zadnjiZahtevek.current) return;
+
+      if (odgovor.status === 400) {
+        // Neveljaven zahtevek: prikaži opis napake iz zaledja, ponovni poskus nima smisla
+        const telo = await odgovor.json().catch(() => ({}));
+        if (id !== zadnjiZahtevek.current) return;
+        setNapaka(telo.napaka || 'Neveljavno časovno obdobje.');
+        return;
+      }
+      if (!odgovor.ok) throw new Error(`Napaka zaledja (${odgovor.status})`);
+
+      const json = await odgovor.json();
+      if (id !== zadnjiZahtevek.current) return;
+      setPodatki(json);
     } catch {
+      if (id !== zadnjiZahtevek.current) return;
       setNapaka('Statistike ni bilo mogoče naložiti. Preveri, ali zaledje teče.');
       setPonovi(true);
     } finally {
-      setNalaganje(false);
+      if (id === zadnjiZahtevek.current) setNalaganje(false);
     }
   }, []);
 

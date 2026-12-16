@@ -105,8 +105,9 @@ Uporabnik na strani za statistično analizo prejme:
 | [#22](https://github.com/67Klemen67/Spremljanje-Stroskov/issues/22) | Zaledje: poizvedbe in REST API za statistično analizo porabe | *(Jan Pečnik)* | 5 Story Points |
 | [#23](https://github.com/67Klemen67/Spremljanje-Stroskov/issues/23) | Zaledje: testi za statistične izračune in validacijo datumov | *(Klemen Skuhala)* | 2 Story Points |
 | [#24](https://github.com/67Klemen67/Spremljanje-Stroskov/issues/24) | Obličje: stran za statistiko, izbira obdobja in povzetek kazalnikov | *(Klemen Skuhala)* | 3 Story Points |
-| [#25](https://github.com/67Klemen67/Spremljanje-Stroskov/issues/25) | Obličje: grafični prikaz primerjave porabe po kategorijah in mesecih | Semir Slamar | 5 Story Points |
-| [#26](https://github.com/67Klemen67/Spremljanje-Stroskov/issues/26) | Integracija, preverjanje sprejemnih kriterijev in dokumentacija `docs/scrum_v1.md` | *(ime in priimek)* | 2 Story Points |
+| [#25](https://github.com/67Klemen67/Spremljanje-Stroskov/issues/25) | Obličje: grafični prikaz primerjave porabe po kategorijah in mesecih | *(Semir Slamar)* | 5 Story Points |
+| [#26](https://github.com/67Klemen67/Spremljanje-Stroskov/issues/26) | Integracija, preverjanje sprejemnih kriterijev in dokumentacija `docs/scrum_v1.md` | *(Semir Slamar)* | 2 Story Points |
+| | **Skupaj** | | **19 Story Points** |
 
 ---
 
@@ -120,3 +121,24 @@ Uporabnik na strani za statistično analizo prejme:
   - Razširitev obrazca v `frontend/src/App.jsx` z vnosnim poljem za datum (`<input type="date">`) in dodan gumb v navigaciji za pogled **Statistika**.
   - Nova komponenta `StatistikaStran` (`frontend/src/StatistikaStran.jsx`) z izbiro časovnega obdobja, povzetkom obdobja, grafičnim prikazom primerjave po kategorijah in po mesecih ter obravnavo stanj nalaganja, praznega obdobja in napake.
   - Grafični prikaz s knjižnico `recharts` (#25): komponenta `GrafKategorij` (krožni graf in padajoče razvrščena tabela porabe po kategorijah z zneskom v `€` in deležem v `%`) ter komponenta `GrafMesecev` (stolpični graf skupne porabe po mesecih in tabela z absolutno (`€`) in relativno (`%`) spremembo glede na predhodni mesec). Ob praznem obdobju se grafa ne izrišeta.
+  - Integracija z zaledjem (#26): `StatistikaStran` kliče `GET /statistika?od=YYYY-MM-DD&do=YYYY-MM-DD`. Odgovor `400 Bad Request` prikaže opis napake iz zaledja (polje `napaka`) brez gumba »Poskusi znova«; nedosegljivo zaledje ali odgovor `5xx` prikaže sporočilo o napaki in gumb »Poskusi znova«. Odgovori starejših zahtevkov (hitro preklapljanje obdobij) se zavržejo, zato prikaz vedno ustreza zadnjemu izbranemu obdobju.
+  - Popravek urejanja stroška v `App.jsx` (`handleEdit`): obrazec ob urejanju ohrani datum stroška.
+- **Testiranje:** unit testi `StatistikaController` (JUnit 5 + Mockito, #23) za izračune in validacijo datumov.
+
+---
+
+### Preverjanje sprejemnih kriterijev
+
+Preverjanje je potekalo v dveh korakih:
+- **API:** zahtevki `curl` na `GET /statistika` s testnimi stroški, ki so bili po preverjanju izbrisani.
+- **Obličje:** ročni pregled strani **Statistika** v brskalniku.
+
+| SK | Testni podatki / postopek | Pričakovano | API | Obličje |
+| :---: | --- | --- | :---: | :---: |
+| 1 | Stroški 5 € (1. 5.) in 6 € (31. 5.) ter 1000 € (30. 4.) in 1000 € (1. 6.); razpon 1. 5.–31. 5.; preklop 30 dni / 6 mesecev / 12 mesecev | Upoštevana sta samo stroška znotraj razpona, vključno z mejnima datumoma (skupaj 11 €); kazalniki in grafi se posodobijo | ✅ (11,00 €) | |
+| 2 | Hrana 12,50 € + 7,50 €, Prevoz 10,00 € | Hrana 20,00 € / 66,67 %, Prevoz 10,00 € / 33,33 %, skupaj 30,00 €, krožni graf | ✅ | |
+| 3 | Januar skupaj 100,00 €, februar 125,00 € | Stolpca 100,00 € in 125,00 €, sprememba +25,00 € (+25,00 %) | ✅ | |
+| 4 | Podatki iz SK2 | Skupna poraba 30,00 €, povprečna mesečna 30,00 €, največja kategorija Hrana (20,00 €) | ✅ | |
+| 5 | `od` > `do` (v obrazcu in neposredno na API) | API: `400` z opisom napake; obličje: opozorilo, brez podatkov | ✅ (`400`) | |
+| 6 | Razpon brez stroškov | »Za izbrano obdobje ni zabeleženih stroškov.«, skupna poraba 0,00 €, brez grafov in napak | ✅ (prazni seznami, 0,0) | |
+| 7 | Zaustavljeno zaledje, nato ponovni zagon | Sporočilo o napaki in gumb »Poskusi znova«, ki po zagonu zaledja naloži podatke | — | |
