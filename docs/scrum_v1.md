@@ -105,7 +105,7 @@ Uporabnik na strani za statistično analizo prejme:
 | [#22](https://github.com/67Klemen67/Spremljanje-Stroskov/issues/22) | Zaledje: poizvedbe in REST API za statistično analizo porabe | *(Jan Pečnik)* | 5 Story Points |
 | [#23](https://github.com/67Klemen67/Spremljanje-Stroskov/issues/23) | Zaledje: testi za statistične izračune in validacijo datumov | *(ime in priimek)* | 2 Story Points |
 | [#24](https://github.com/67Klemen67/Spremljanje-Stroskov/issues/24) | Obličje: stran za statistiko, izbira obdobja in povzetek kazalnikov | *(ime in priimek)* | 3 Story Points |
-| [#25](https://github.com/67Klemen67/Spremljanje-Stroskov/issues/25) | Obličje: grafični prikaz primerjave porabe po kategorijah in mesecih | *(ime in priimek)* | 5 Story Points |
+| [#25](https://github.com/67Klemen67/Spremljanje-Stroskov/issues/25) | Obličje: grafični prikaz primerjave porabe po kategorijah in mesecih | Semir Slamar | 5 Story Points |
 | [#26](https://github.com/67Klemen67/Spremljanje-Stroskov/issues/26) | Integracija, preverjanje sprejemnih kriterijev in dokumentacija `docs/scrum_v1.md` | *(ime in priimek)* | 2 Story Points |
 
 ---
@@ -119,3 +119,4 @@ Uporabnik na strani za statistično analizo prejme:
 - **Obličje (React):**
   - Razširitev obrazca v `frontend/src/App.jsx` z vnosnim poljem za datum (`<input type="date">`) in dodan gumb v navigaciji za pogled **Statistika**.
   - Nova komponenta `StatistikaStran` (`frontend/src/StatistikaStran.jsx`) z izbiro časovnega obdobja, povzetkom obdobja, grafičnim prikazom primerjave po kategorijah in po mesecih ter obravnavo stanj nalaganja, praznega obdobja in napake.
+  - Grafični prikaz s knjižnico `recharts` (#25): komponenta `GrafKategorij` (krožni graf in padajoče razvrščena tabela porabe po kategorijah z zneskom v `€` in deležem v `%`) ter komponenta `GrafMesecev` (stolpični graf skupne porabe po mesecih in tabela z absolutno (`€`) in relativno (`%`) spremembo glede na predhodni mesec). Ob praznem obdobju se grafa ne izrišeta.
