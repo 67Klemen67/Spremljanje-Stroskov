@@ -92,6 +92,7 @@ Uporabnik na strani za statistično analizo prejme:
 | C2.4 | Implementation Data Models & Evolution Planning | 2 | Navedeni je polje za datum, manjka pa oblika JSON odgovora in obravnava starih stroškov, pri katerih še ni bilo vnosa datuma. |
 
 **Povzetek EPIC ocene:**
+Večina je bila 4,5. Dobro je opisan kontekst in tehnične lastnosti, najšibkejši so odvisnost, povezava kriterijev z nalogami ter povratne informacije.
 
 ---
 
