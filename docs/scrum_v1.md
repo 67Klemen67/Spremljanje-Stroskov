@@ -69,27 +69,27 @@ Uporabnik na strani za statistično analizo prejme:
 
 | Koda | Kriterij | Ocena (1–5) | Utemeljitev |
 | --- | --- | :---: | --- |
-| P1.1 | Declared Assumptions & Dependencies | | |
-| P1.2 | Explicit Constraint & Scope Boundaries | | |
-| P1.3 | Requirement/Task-Level Dependency & Risk Traceability | | |
-| P1.4 | Dependency Verification & Failure-Mode Handling | | |
-| P2.1 | Functional and User Requirement Coverage | | |
-| P2.2 | Exceptional Behavior & Scope Definition | | |
-| P2.3 | Technical, Operational & Quality Constraints | | |
-| P2.4 | Dependency & Delivery Planning | | |
-| P2.5 | Specification Completeness Management | | |
+| P1.1 | Declared Assumptions & Dependencies | 3 | V razdelku Opis in obseg sta jasno definirani predpostavki Strosek s poljem datum in nadgradnja obstoječega pregleda, manjka pa omemba obstoječih stroškov brez datuma. |
+| P1.2 | Explicit Constraint & Scope Boundaries | 5 | Zapisano je kaj vse lahko uporabnik vidi na strani ter kaj v obseg ni vključeno |
+| P1.3 | Requirement/Task-Level Dependency & Risk Traceability | 1 | Naloge med sebuj nimajo zapisanih odvisnosti ali tveganj.|
+| P1.4 | Dependency Verification & Failure-Mode Handling | 4 | Pri sprejemnih kriterijih 5. in 7. opisujeta nedosegljiv razpon (bad request) in nedosegljiv backend, ampak ni obravnave starih podatkov brez datuma |
+| P2.1 | Functional and User Requirement Coverage | 5 | Uporabniška zgodba vsebuje vse kar mora funkcija znati|
+| P2.2 | Exceptional Behavior & Scope Definition | 4 | Manjka prikaz spremembe v % če je prejšnji mesec 0€. |
+| P2.3 | Technical, Operational & Quality Constraints | 3 | Zapisane so uporabljene tehnologije, zahtev za hitrost in varnost pa ni |
+| P2.4 | Dependency & Delivery Planning | 3 | Zapisane so naloge ter so ocenjene, manjka pa vrstni red in roki |
+| P2.5 | Specification Completeness Management | 1 | Nikjer ne piše nič o tem, oz. ni nobenih vprašanj |
 
 #### Dimenzija C – Compartmentalized
 
 | Koda | Kriterij | Ocena (1–5) | Utemeljitev |
 | --- | --- | :---: | --- |
-| C1.1 | Behavioral Product Specification | | |
-| C1.2 | Separation of Product & Project Concerns | | |
-| C1.3 | Traceable Transition to Implementation | | |
-| C2.1 | Technical Context & Implementation Foundations | | |
-| C2.2 | Implementation Planning & Task Organization | | |
-| C2.3 | Requirements-to-Implementation Traceability | | |
-| C2.4 | Implementation Data Models & Evolution Planning | | |
+| C1.1 | Behavioral Product Specification | 5 | Zgodba ter kriterji so jasno zapisani. |
+| C1.2 | Separation of Product & Project Concerns | 4 | Sprejemni kriteriji, Github issues in Podrobnosti implementacije so ločeni ampak so v enem dokumentu |
+| C1.3 | Traceable Transition to Implementation | 3 | Zgodba je povezana z nalogami, kriteriji pa ne |
+| C2.1 | Technical Context & Implementation Foundations | 5 | Navedeni so Spring boot, React ter datoteke in razredi |
+| C2.2 | Implementation Planning & Task Organization | 4 | Naloge imajo opis odgovornega člana ter story pointe, manjka pa vrstni red nalog |
+| C2.3 | Requirements-to-Implementation Traceability | 2 | Med vsemi sprejemnimi kriteriji in nalogami, ni neposredne povezave (več kriterijo se pojavi v enih nalogah) |
+| C2.4 | Implementation Data Models & Evolution Planning | 2 | Navedeni je polje za datum, manjka pa oblika JSON odgovora in obravnava starih stroškov, pri katerih še ni bilo vnosa datuma. |
 
 **Povzetek EPIC ocene:**
 
